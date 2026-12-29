@@ -39,14 +39,15 @@ th, td {
 }
 
 table.color-codes tr:first-child td:first-child,
-tr:first-child th:first-child {
+tr:first-child th:first-child:not([scope="row"]) {
     border-top-left-radius: 1rem;
 }
 table.color-codes tr:first-child td:last-child,
 tr:first-child th:last-child {
     border-top-right-radius: 1rem;
 }
-tr:last-child td:first-child {
+tr:last-child td:first-child,
+tr:last-child th[scope="row"]:first-child {
     border-bottom-left-radius: 1rem;
 }
 tr:last-child td:last-child {
@@ -54,6 +55,7 @@ tr:last-child td:last-child {
 }
 
 table.color-codes,
+table.color-mixes,
 table.color-names {
     border: 1px solid #808080;
     margin: 1rem 0 0 0;
@@ -66,9 +68,18 @@ table.color-names th {
 }
 table.color-codes th,
 table.color-codes td,
+table.color-mixes th,
+table.color-mixes td,
 table.color-names th,
 table.color-names td {
     border: none;
+}
+table.color-mixes {
+    text-align: center;
+}
+table.color-mixes th,
+table.color-mixes td {
+    padding: 0.5rem 0.25rem;
 }
 
 @media print {

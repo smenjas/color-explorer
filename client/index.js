@@ -364,9 +364,17 @@ class Color {
         return `background-color: ${hex}; color: ${textColor}`;
     }
 
+    static mixWithGray(hex, gray, percent) {
+        // White, gray and black have the same value in each RGB channel.
+        return Color.expandHex(hex).replace(/[0-9a-f]{2}/gi, channel => {
+            const value = (parseInt(channel, 16) * (100 - percent) + gray * percent) / 100;
+            return Math.round(value).toString(16).padStart(2, '0');
+        });
+    }
+
     render() {
         let html = Color.renderColorForm();
-        html += Color.renderColors();
+        html += `<main id="colors">${Color.renderColors()}</main>`;
 
         document.body.insertAdjacentHTML('beforeend', html);
     }
@@ -387,18 +395,43 @@ class Color {
 
     static renderColorForm() {
         let html = '<form id="color">';
-        html += '<input name="color" size="70" maxlength="70">';
+        html += '<input name="color" size="70" maxlength="70" aria-label="Filter or mix colors" placeholder="Filter or mix colors">';
         html += '</form>';
 
         return html;
     }
 
     static renderColors(color = null) {
-        let html = '<main id="colors">';
+        let html = Color.renderColorMixes(color);
         html += Color.renderColorNames(color);
         html += Color.renderColorCodes(color);
-        html += '</main>';
         return html;
+    }
+
+    static renderColorMixes(color) {
+        color = (color ?? '').trim().toLowerCase();
+        const hex = Object.hasOwn(Color.names, color) ? Color.names[color] : color;
+        if (!Color.hexPattern.test(hex)) {
+            return '';
+        }
+
+        let html = `<table class="color-mixes" aria-label="Color mixes for ${hex}"><thead><tr>`;
+        html += `<th scope="col" style="${Color.style(hex)}">Add to<br>${hex}</th>`;
+        html += '<th scope="col">Tints<br><small>+ white</small></th>';
+        html += '<th scope="col">Tones<br><small>+ gray</small></th>';
+        html += '<th scope="col">Shades<br><small>+ black</small></th>';
+        html += '</tr></thead><tbody>';
+
+        for (let percent = 10; percent < 100; percent += 10) {
+            html += `<tr><th scope="row">${percent}%</th>`;
+            for (const gray of [255, 128, 0]) {
+                const mix = Color.mixWithGray(hex, gray, percent);
+                html += `<td style="${Color.style(mix)}">${mix}</td>`;
+            }
+            html += '</tr>';
+        }
+
+        return html + '</tbody></table>';
     }
 
     static renderColorNames(color = null) {
